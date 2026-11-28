@@ -454,10 +454,15 @@ window.addEventListener('keydown', (e) => {
 
         // ---------- 摄像头 / 手势：带可见状态与重试 ----------
         let CAM_STATE = 'idle', camStream = null, camStarting = false;
+        let MODEL_STATE = 'loading';
 
         function camHint() {
+            if (CAM_STATE === 'live') {
+                if (MODEL_STATE === 'loading') return ' · 手势引擎加载中…';
+                if (MODEL_STATE === 'failed') return ' · 手势引擎加载失败：点『重试』';
+                return STATE.hand.detected ? ' · 手势识别中' : ' · 等待手势（20-30cm）';
+            }
             switch (CAM_STATE) {
-                case 'live': return STATE.hand.detected ? ' · 手势识别中' : ' · 等待手势（20-30cm）';
                 case 'requesting': return ' · 摄像头连接中…';
                 case 'denied': return ' · 摄像头权限被拒：点『重试』';
                 case 'busy': return ' · 摄像头被其他页面占用：关掉后用『重试』';
@@ -528,13 +533,28 @@ window.addEventListener('keydown', (e) => {
 
         async function initMediaPipe() {
             await startCamera();
+            MODEL_STATE = 'loading';
+            refreshHint();
             try {
                 const v = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/gh/95324768-cyber/christmas-tree@main/vendor/mediapipe-wasm");
-                const opts = (delegate) => ({ baseOptions: { modelAssetPath: "https://cdn.jsdelivr.net/gh/95324768-cyber/christmas-tree@main/vendor/models/hand_landmarker.task", delegate: delegate }, runningMode: "VIDEO", numHands: 1 });
-                try { handLandmarker = await HandLandmarker.createFromOptions(v, opts("GPU")); }
-                catch (errGPU) { console.warn('GPU delegate failed, retry CPU', errGPU); handLandmarker = await HandLandmarker.createFromOptions(v, opts("CPU")); }
-                predictWebcam();
-            } catch (e) { console.warn('hand model failed', e); }
+                const MODEL_URLS = [
+                    "https://cdn.jsdelivr.net/gh/95324768-cyber/christmas-tree@main/vendor/models/hand_landmarker.task",
+                    "./vendor/models/hand_landmarker.task"
+                ];
+                for (const modelUrl of MODEL_URLS) {
+                    const opts = (delegate) => ({ baseOptions: { modelAssetPath: modelUrl, delegate: delegate }, runningMode: "VIDEO", numHands: 1 });
+                    try { handLandmarker = await HandLandmarker.createFromOptions(v, opts("GPU")); }
+                    catch (errGPU) {
+                        console.warn('GPU delegate failed, retry CPU', errGPU);
+                        try { handLandmarker = await HandLandmarker.createFromOptions(v, opts("CPU")); }
+                        catch (errCPU) { console.warn('CPU delegate failed', errCPU); handLandmarker = null; }
+                    }
+                    if (handLandmarker) break;
+                }
+                if (!handLandmarker) { MODEL_STATE = 'failed'; }
+                else { MODEL_STATE = 'ready'; predictWebcam(); }
+            } catch (e) { console.warn('hand model failed', e); MODEL_STATE = 'failed'; }
+            refreshHint();
         }
 
         (function bindCamRetry() {
