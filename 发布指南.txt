@@ -1,0 +1,57 @@
+════════════════════════════════════════════════════
+  🎄 把圣诞树发布成网站 · 三步指南
+  （GitHub Pages · 免费 · 国内网络实测可打开）
+════════════════════════════════════════════════════
+
+【第 1 步】创建空仓库（约 1 分钟）
+  1. 浏览器打开 https://github.com/new （登录你的账号）
+  2. Repository name 填：christmas-tree
+     （如果提示重名，就换 grand-christmas-tree）
+  3. 选 Public（免费版只有公开仓库能用 Pages）
+  4. ⚠️ 不要勾选 "Add a README file"，
+     也不要选 .gitignore 和 license —— 保持空仓库
+  5. 点 Create repository
+
+【第 2 步】上传文件（两种方式任选其一）
+
+  方式 A · 一键脚本（推荐，不用敲命令）
+    1. 双击 deploy-web 文件夹里的「发布到GitHub.bat」
+    2. 粘贴你的仓库地址，例如：
+       https://github.com/你的用户名/christmas-tree.git
+    3. 按回车 → 第一次会弹出 GitHub 登录窗口，
+       登录并点授权（Authorize）
+    4. 看到 "Branch 'main' set up to track" 即成功
+
+  方式 B · 网页拖拽上传
+    1. 仓库页面点 "uploading an existing file" 链接
+    2. 把 deploy-web 文件夹整个拖进上传区域
+       （Chrome / Edge 支持文件夹拖入，目录结构会保留）
+    3. 点 Commit changes 提交
+
+【第 3 步】开启 Pages（约 2 分钟）
+  1. 仓库页面 → Settings → 左侧 Pages
+  2. Source 选 "Deploy from a branch"
+  3. Branch 选 main，目录保持 / (root) → Save
+  4. 等 1~2 分钟，页面顶部会显示：
+     Your site is live at https://你的用户名.github.io/christmas-tree/
+
+【验证】
+  · 电脑打开网址：金色粒子圣诞树 + 左侧设置面板
+  · 手机打开网址：底部 5 个按钮的触屏版
+    （首次加载约 5~10 秒，之后很快）
+  · 手机摄像头：https 下可用，首次会弹授权
+  · 想一键打开：手机 Safari「分享 → 添加到主屏幕」
+
+【常见问题】
+  · 推送失败提示不是空仓库 → 删除仓库重建，
+    这次不要勾选 Add a README
+  · Pages 里找不到 main 分支 → 先确认第 2 步上传成功
+  · 手机打不开但电脑能开 → 等 2 分钟，Pages 首次
+    生效有延迟；还是不行就把手机报错发给我
+  · 以后想更新页面 → 告诉我，我给你新文件后
+    再跑一次「发布到GitHub.bat」即可覆盖更新
+
+【安全说明】
+  · 仓库是公开的：所有人能看代码，但你的照片、
+    音乐只存在你自己的浏览器里，不会上传到网站
+  · 网站全本地化依赖，零第三方请求，已加 CSP 安全头
