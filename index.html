@@ -245,7 +245,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
                 if(ps?.length>0){ photoMeshGroup.clear(); particleSystem=particleSystem.filter(p=>p.type!=='PHOTO'); ps.forEach(i=>createPhotoTexture(i.data, i.id)); } 
                 
                 const ms=await loadMusicFromDB(); 
-                if(ms){ bgmAudio.src=URL.createObjectURL(ms); if(EXPORTED_DATA) { document.body.addEventListener('click', () => { if(!isMusicPlaying) toggleMusicPlay(); }, { once: true }); } updatePlayBtnUI(false); } else { bgmAudio.src = DEFAULT_BGM; bgmAudio.preload = 'none'; } 
+                if(ms){ bgmAudio.src=URL.createObjectURL(ms); if(EXPORTED_DATA) { document.body.addEventListener('click', () => { if(!isMusicPlaying) toggleMusicPlay(); }, { once: true }); } updatePlayBtnUI(false); } else { bgmAudio.src = DEFAULT_BGM; bgmAudio.preload = 'none'; bgmAudio.play().then(() => { isMusicPlaying = true; updatePlayBtnUI(true); }).catch(() => {}); } 
             } catch(e){console.warn(e);}
             
             initMediaPipe(); 
@@ -689,10 +689,16 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
             bind('mb-settings', () => { if (window.__sheet) window.__sheet(!window.__sheetOpen); });
 
             const unlock = () => {
-                if (bgmAudio && bgmAudio.src) bgmAudio.play().then(() => { isMusicPlaying = true; updatePlayBtnUI(true); }).catch(() => {});
-                document.removeEventListener('pointerdown', unlock);
+                if (bgmAudio && bgmAudio.src && !isMusicPlaying) {
+                    bgmAudio.play().then(() => {
+                        isMusicPlaying = true; updatePlayBtnUI(true);
+                        document.removeEventListener('pointerdown', unlock);
+                        document.removeEventListener('keydown', unlock);
+                    }).catch(() => {});
+                }
             };
             document.addEventListener('pointerdown', unlock);
+            document.addEventListener('keydown', unlock);
         })();
 
         init();
