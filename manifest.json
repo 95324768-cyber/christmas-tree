@@ -1,0 +1,21 @@
+{
+    "display":  "standalone",
+    "icons":  [
+                  {
+                      "type":  "image/png",
+                      "sizes":  "192x192",
+                      "src":  "icon-192.png"
+                  },
+                  {
+                      "type":  "image/png",
+                      "sizes":  "512x512",
+                      "src":  "icon-512.png"
+                  }
+              ],
+    "background_color":  "#050505",
+    "theme_color":  "#050505",
+    "name":  "YRH Merry Christmas 圣诞树",
+    "start_url":  "./",
+    "scope":  "./",
+    "short_name":  "圣诞树"
+}
